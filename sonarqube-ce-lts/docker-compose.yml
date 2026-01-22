@@ -1,0 +1,44 @@
+services:
+  sonarqube:
+    image: sonarqube:lts-community
+    container_name: sonarqube_lts
+    ports:
+      - "9001:9000"
+    environment:
+      SONAR_ES_BOOTSTRAP_CHECKS_DISABLE: true # Change to “false” if virtual memory limiting is active
+      SONAR_JDBC_URL: jdbc:postgresql://sonar_db_lts:5432/${PG_DATABASE}
+      SONAR_JDBC_USERNAME: ${PG_USERNAME}
+      SONAR_JDBC_PASSWORD: ${PG_PASSWORD}
+    volumes:
+      - sonarqube_conf_lts:/opt/sonarqube/conf
+      - sonarqube_data_lts:/opt/sonarqube/data
+      - sonarqube_extensions_lts:/opt/sonarqube/extensions
+      - sonarqube_logs_lts:/opt/sonarqube/logs
+      - sonarqube_temp_lts:/opt/sonarqube/temp
+      - ./plugins:/opt/sonarqube/extensions/plugins
+    depends_on:
+      sonar_db_lts:  # Starting order, health check ensures readiness
+        condition: service_healthy
+
+  sonar_db_lts:
+    image: postgres:15
+    container_name: sonarqube_db_lts
+    environment:
+      POSTGRES_USER: ${PG_USERNAME}
+      POSTGRES_PASSWORD: ${PG_PASSWORD}
+      POSTGRES_DB: ${PG_DATABASE}
+    volumes:
+      - sonarqube_db_data_lts:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sonar"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  sonarqube_conf_lts:
+  sonarqube_data_lts:
+  sonarqube_extensions_lts:
+  sonarqube_logs_lts:
+  sonarqube_temp_lts:
+  sonarqube_db_data_lts:
