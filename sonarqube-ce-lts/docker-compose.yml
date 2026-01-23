@@ -9,6 +9,13 @@ services:
       SONAR_JDBC_URL: jdbc:postgresql://sonar_db_lts:5432/${PG_DATABASE}
       SONAR_JDBC_USERNAME: ${PG_USERNAME}
       SONAR_JDBC_PASSWORD: ${PG_PASSWORD}
+
+      # JVM Tuning (optinal)
+      # https://community.sonarsource.com/t/sonarqube-memory-tuning-guidelines/31361
+      SONAR_WEB_JAVAOPTS: "-Xmx1g" # Change if needed
+      SONAR_CE_JAVAOPTS: "-Xmx1g"  # Change if needed
+      SONAR_SEARCH_JAVAOPTS: "-Xmx2g -Xms2g" #Change if needed
+
     volumes:
       - sonarqube_conf_lts:/opt/sonarqube/conf
       - sonarqube_data_lts:/opt/sonarqube/data
@@ -19,6 +26,7 @@ services:
     depends_on:
       sonar_db_lts:  # Starting order, health check ensures readiness
         condition: service_healthy
+        
 
   sonar_db_lts:
     image: postgres:15

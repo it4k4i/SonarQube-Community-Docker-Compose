@@ -22,7 +22,7 @@ project/
 
 * Each folder contains its own Compose file and a separate `plugins/` folder.
 * This allows LTS and Latest to run in parallel without interfering with each other's data or plugins.
-
+* JVM options for bether performance
 ---
 
 ## Plugins
@@ -54,6 +54,17 @@ sonarqube-ce-latest/
 
 * Docker
 * Docker Compose (V2 recommended)
+
+---
+
+## JVM Options
+
+This setup is based on the official SonarSource memory tuning guidelines:  
+* https://community.sonarsource.com/t/sonarqube-memory-tuning-guidelines/31361
+
+The configuration follows the recommended **basic setup** from the guide.
+
+If you need to adjust JVM options (for example memory limits or garbage collection settings), please refer to the guide above for detailed explanations and best practices.
 
 ---
 
@@ -117,6 +128,13 @@ services:
       SONAR_JDBC_URL: jdbc:postgresql://sonar_db_latest:5432/${PG_DATABASE}
       SONAR_JDBC_USERNAME: ${PG_USERNAME}
       SONAR_JDBC_PASSWORD: ${PG_PASSWORD}
+
+      # JVM Tuning (optinal)
+      # https://community.sonarsource.com/t/sonarqube-memory-tuning-guidelines/31361
+      SONAR_WEB_JAVAOPTS: "-Xmx1g" # Change if needed
+      SONAR_CE_JAVAOPTS: "-Xmx1g"  # Change if needed
+      SONAR_SEARCH_JAVAOPTS: "-Xmx2g -Xms2g" #Change if needed
+
     volumes:
       - sonarqube_conf_latest:/opt/sonarqube/conf
       - sonarqube_data_latest:/opt/sonarqube/data
